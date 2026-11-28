@@ -24,6 +24,8 @@ interface GenerateSlotsArgs {
   blockedDates: BlockedDate[]
   appointments: BookedSlot[]
   settings: BusinessSettings | null
+  /** The business time zone (see resolveTimeZone). */
+  timeZone: string
 }
 
 export function generateAvailableSlots({
@@ -33,6 +35,7 @@ export function generateAvailableSlots({
   blockedDates,
   appointments,
   settings,
+  timeZone,
 }: GenerateSlotsArgs): TimeSlot[] {
   if (!service || !date) return []
 
@@ -53,7 +56,7 @@ export function generateAvailableSlots({
   const dayStart = combineDateAndTime(date, dayHours.start_time)
   const dayEnd = combineDateAndTime(date, dayHours.end_time)
 
-  const earliestAllowed = new Date(businessNow(settings?.time_zone).getTime() + noticeHours * 60 * 60 * 1000)
+  const earliestAllowed = new Date(businessNow(timeZone).getTime() + noticeHours * 60 * 60 * 1000)
 
   // Busy times on this date (get_booked_slots returns pending/confirmed only)
   const dayAppointments = appointments.filter(

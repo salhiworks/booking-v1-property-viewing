@@ -3,6 +3,7 @@ import { Loader2, Save, Mail, Phone, MapPin, Building2, type LucideIcon } from '
 import { supabase } from '../../lib/supabase'
 import { PageHeader } from './PageHeader'
 import type { BusinessSettings } from '../../types'
+import { DEFAULT_TIME_ZONE, timeZoneOptions } from '../../lib/businessTime'
 
 interface FormState {
   business_name: string
@@ -21,7 +22,7 @@ const empty: FormState = {
   business_address: '',
   slot_interval_minutes: 30,
   booking_notice_hours: 2,
-  time_zone: '',
+  time_zone: DEFAULT_TIME_ZONE,
 }
 
 export function BusinessSettingsAdmin() {
@@ -51,7 +52,7 @@ export function BusinessSettingsAdmin() {
           business_address: s.business_address || '',
           slot_interval_minutes: s.slot_interval_minutes || 30,
           booking_notice_hours: s.booking_notice_hours || 2,
-          time_zone: s.time_zone || '',
+          time_zone: s.time_zone || DEFAULT_TIME_ZONE,
         })
       } else {
         setSettings(null)
@@ -215,15 +216,19 @@ export function BusinessSettingsAdmin() {
             </div>
             <div>
               <label className="field-label">Time Zone</label>
-              <input
-                type="text"
+              <select
                 className="admin-input"
                 value={form.time_zone}
                 onChange={(e) => setForm({ ...form, time_zone: e.target.value })}
-                placeholder="America/New_York"
-              />
+              >
+                {timeZoneOptions(form.time_zone).map((zone) => (
+                  <option key={zone} value={zone}>
+                    {zone}
+                  </option>
+                ))}
+              </select>
               <p className="text-[11.5px] text-ink-500 mt-1.5">
-                IANA time zone, e.g. America/New_York
+                Bookings, availability and booking notice use this time zone.
               </p>
             </div>
           </div>

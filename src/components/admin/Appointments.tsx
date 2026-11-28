@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { cn, formatTime12h } from '../../lib/utils'
+import { parseDateKey } from '../../lib/businessTime'
 import { PageHeader } from './PageHeader'
 import type { Appointment, AppointmentStatus } from '../../types'
 
@@ -172,7 +173,7 @@ function AppointmentRow({
   onToggleMenu: () => void
   onUpdateStatus: (s: AppointmentStatus) => void
 }) {
-  const dt = new Date(appointment.appointment_date + 'T00:00')
+  const dt = parseDateKey(appointment.appointment_date)
   const statusBadge =
     appointment.status === 'pending'
       ? 'badge-pending'

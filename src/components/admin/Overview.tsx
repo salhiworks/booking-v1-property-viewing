@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { formatTime12h, toDateString } from '../../lib/utils'
+import { businessToday, parseDateKey, resolveTimeZone } from '../../lib/businessTime'
 import { PageHeader } from './PageHeader'
 import type { Appointment, Service } from '../../types'
 
@@ -31,19 +32,24 @@ export function Overview({ onNavigate }: { onNavigate: (p: any) => void }) {
   useEffect(() => {
     const load = async () => {
       try {
-        const today = toDateString(new Date())
-        const inSevenDays = new Date()
-        inSevenDays.setDate(inSevenDays.getDate() + 7)
-        const sevenDays = toDateString(inSevenDays)
-
-        const [apptsRes, servicesRes] = await Promise.all([
+        const [apptsRes, servicesRes, settingsRes] = await Promise.all([
           supabase
             .from('appointments')
             .select('*, services(*)')
             .order('appointment_date', { ascending: true })
             .order('start_time', { ascending: true }),
           supabase.from('services').select('*').eq('is_active', true),
+          supabase.from('business_settings').select('*').limit(1).maybeSingle(),
         ])
+
+        // "Today" is the business's day; the device date only if the settings can't be read
+        // or hold an invalid time zone.
+        const timeZone = settingsRes.error ? null : resolveTimeZone(settingsRes.data)
+        const todayDate = timeZone ? businessToday(timeZone) : new Date()
+        const today = toDateString(todayDate)
+        const inSevenDays = new Date(todayDate)
+        inSevenDays.setDate(inSevenDays.getDate() + 7)
+        const sevenDays = toDateString(inSevenDays)
 
         const appts = (apptsRes.data || []) as Appointment[]
         const svcs = (servicesRes.data || []) as Service[]
@@ -200,7 +206,7 @@ export function Overview({ onNavigate }: { onNavigate: (p: any) => void }) {
                   </div>
                   <div className="text-right">
                     <p className="text-[12.5px] font-medium text-ink-900">
-                      {new Date(a.appointment_date + 'T00:00').toLocaleDateString('en-US', {
+                      {parseDateKey(a.appointment_date).toLocaleDateString('en-US', {
                         weekday: 'short',
                         month: 'short',
                         day: 'numeric',

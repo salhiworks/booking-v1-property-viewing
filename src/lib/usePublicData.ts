@@ -7,6 +7,8 @@ interface PublicData {
   services: Service[]
   settings: BusinessSettings | null
   loading: boolean
+  /** The services or settings could not be loaded (never replaced by demo data). */
+  error: boolean
   refresh: () => Promise<void>
   demoMode: boolean
 }
@@ -19,6 +21,7 @@ export function usePublicData(): PublicData {
     isSupabaseConfigured ? null : DEMO_SETTINGS
   )
   const [loading, setLoading] = useState(isSupabaseConfigured)
+  const [error, setError] = useState(false)
 
   const load = useCallback(async () => {
     if (!isSupabaseConfigured) {
@@ -28,6 +31,7 @@ export function usePublicData(): PublicData {
       return
     }
     setLoading(true)
+    setError(false)
     try {
       const [svcRes, setRes] = await Promise.all([
         supabase
@@ -38,9 +42,11 @@ export function usePublicData(): PublicData {
         supabase.from('business_settings').select('*').limit(1).maybeSingle(),
       ])
       if (svcRes.data) setServices(svcRes.data as Service[])
-      if (setRes.data) setSettings(setRes.data as BusinessSettings)
+      if (!setRes.error) setSettings((setRes.data as BusinessSettings | null) ?? null)
+      if (svcRes.error || setRes.error) setError(true)
     } catch (err) {
       console.error('Public data load error:', err)
+      setError(true)
     } finally {
       setLoading(false)
     }
@@ -50,5 +56,5 @@ export function usePublicData(): PublicData {
     void load()
   }, [load])
 
-  return { services, settings, loading, refresh: load, demoMode: !isSupabaseConfigured }
+  return { services, settings, loading, error, refresh: load, demoMode: !isSupabaseConfigured }
 }

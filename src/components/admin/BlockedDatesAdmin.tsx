@@ -3,7 +3,8 @@ import { Plus, Trash2, Loader2, CalendarX } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { PageHeader } from './PageHeader'
 import { Modal } from './Modal'
-import { toDateString } from '../../lib/utils'
+import { parseDateKey } from '../../lib/businessTime'
+import { useBusinessToday } from '../../lib/useBusinessToday'
 import type { BlockedDate } from '../../types'
 
 export function BlockedDatesAdmin() {
@@ -12,7 +13,9 @@ export function BlockedDatesAdmin() {
   const [creating, setCreating] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [form, setForm] = useState({ date: toDateString(new Date()), reason: '' })
+  // The business's today: the earliest date that can be blocked.
+  const today = useBusinessToday()
+  const [form, setForm] = useState({ date: today, reason: '' })
   const [removingId, setRemovingId] = useState<string | null>(null)
 
   const load = async () => {
@@ -36,7 +39,7 @@ export function BlockedDatesAdmin() {
   }, [])
 
   const openCreate = () => {
-    setForm({ date: toDateString(new Date()), reason: '' })
+    setForm({ date: today, reason: '' })
     setCreating(true)
     setError(null)
   }
@@ -73,7 +76,6 @@ export function BlockedDatesAdmin() {
     }
   }
 
-  const today = toDateString(new Date())
   const upcoming = list.filter((b) => b.blocked_date >= today)
   const past = list.filter((b) => b.blocked_date < today)
 
@@ -210,7 +212,7 @@ function BlockedRow({
   onRemove: () => void
   compact?: boolean
 }) {
-  const dt = new Date(block.blocked_date + 'T00:00')
+  const dt = parseDateKey(block.blocked_date)
   return (
     <div className="px-5 py-4 flex items-center gap-4 hover:bg-[#fafaf7] transition-colors">
       <div className="h-12 w-12 rounded-lg bg-sand-50 border border-sand-100 flex flex-col items-center justify-center text-ink-900">
