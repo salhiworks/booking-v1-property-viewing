@@ -18,9 +18,10 @@ import { generateAvailableSlots, isDateBookable } from '../../lib/availability'
 import { formatDuration, formatPrice, toDateString, toTimeString, WEEKDAY_NAMES_SHORT, cn } from '../../lib/utils'
 import { IMAGES } from '../../lib/images'
 import { DEMO_BUSINESS_HOURS } from '../../lib/demoData'
+import { businessNow } from '../../lib/businessTime'
 import type {
-  Appointment,
   BlockedDate,
+  BookedSlot,
   BookingFormData,
   BusinessHour,
   BusinessSettings,
@@ -51,8 +52,10 @@ export function Booking({ services, settings, selectedService, onCleared }: Prop
 
   const [businessHours, setBusinessHours] = useState<BusinessHour[]>([])
   const [blockedDates, setBlockedDates] = useState<BlockedDate[]>([])
-  const [appointments, setAppointments] = useState<Appointment[]>([])
+  const [appointments, setAppointments] = useState<BookedSlot[]>([])
   const [loadingAvail, setLoadingAvail] = useState(false)
+  const [loadingSlots, setLoadingSlots] = useState(false)
+  const [slotsVersion, setSlotsVersion] = useState(0)
 
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -81,26 +84,19 @@ export function Booking({ services, settings, selectedService, onCleared }: Prop
       if (!isSupabaseConfigured) {
         setBusinessHours(DEMO_BUSINESS_HOURS)
         setBlockedDates([])
-        setAppointments([])
         setLoadingAvail(false)
         return
       }
       setLoadingAvail(true)
       try {
         const today = toDateString(new Date())
-        const [bhRes, bdRes, apRes] = await Promise.all([
+        const [bhRes, bdRes] = await Promise.all([
           supabase.from('business_hours').select('*').order('weekday'),
           supabase.from('blocked_dates').select('*').gte('blocked_date', today),
-          supabase
-            .from('appointments')
-            .select('id, service_id, appointment_date, start_time, end_time, status')
-            .gte('appointment_date', today)
-            .neq('status', 'cancelled'),
         ])
         if (!alive) return
         if (bhRes.data) setBusinessHours(bhRes.data as BusinessHour[])
         if (bdRes.data) setBlockedDates(bdRes.data as BlockedDate[])
-        if (apRes.data) setAppointments(apRes.data as Appointment[])
       } catch (err) {
         console.error('Availability load error:', err)
       } finally {
@@ -112,6 +108,32 @@ export function Booking({ services, settings, selectedService, onCleared }: Prop
       alive = false
     }
   }, [])
+
+  // busy times for the selected date (no personal data; the database is the final check)
+  useEffect(() => {
+    if (!isSupabaseConfigured || !form.date) {
+      setAppointments([])
+      return
+    }
+    let alive = true
+    const day = toDateString(form.date)
+    setLoadingSlots(true)
+    supabase
+      .rpc('get_booked_slots', { p_from: day, p_to: day })
+      .then(({ data, error }) => {
+        if (!alive) return
+        if (error) {
+          console.warn('Could not load booked times:', error)
+          setAppointments([])
+        } else {
+          setAppointments((data as BookedSlot[]) || [])
+        }
+        setLoadingSlots(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [form.date, slotsVersion])
 
   const slots = useMemo<TimeSlot[]>(() => {
     if (!form.service || !form.date) return []
@@ -153,7 +175,17 @@ export function Booking({ services, settings, selectedService, onCleared }: Prop
         notes: form.notes.trim() || null,
       }
       const { error } = await supabase.from('appointments').insert(payload)
-      if (error) throw error
+      if (error) {
+        if (error.code === '23P01') {
+          // Someone else just took this time: refresh busy times, back to time selection, keep the form.
+          setForm((f) => ({ ...f, slot: null }))
+          setSlotsVersion((v) => v + 1)
+          setStep(1)
+          setSubmitError(error.message || 'That time was just booked. Please choose another time.')
+          return
+        }
+        throw error
+      }
       setConfirmed({ ...form })
       setStep(3)
     } catch (err: any) {
@@ -332,8 +364,10 @@ export function Booking({ services, settings, selectedService, onCleared }: Prop
                   slots={slots}
                   businessHours={businessHours}
                   blockedDates={blockedDates}
-                  loading={loadingAvail}
+                  loading={loadingAvail || loadingSlots}
                   noticeHours={settings?.booking_notice_hours ?? 2}
+                  timeZone={settings?.time_zone}
+                  error={submitError}
                 />
               )}
 
@@ -367,7 +401,10 @@ export function Booking({ services, settings, selectedService, onCleared }: Prop
                   {step < 2 && (
                     <button
                       type="button"
-                      onClick={() => setStep((s) => s + 1)}
+                      onClick={() => {
+                        setSubmitError(null)
+                        setStep((s) => s + 1)
+                      }}
                       disabled={
                         (step === 0 && !form.service) ||
                         (step === 1 && (!form.date || !form.slot))
@@ -531,6 +568,8 @@ function StepDateTime({
   blockedDates,
   loading,
   noticeHours,
+  timeZone,
+  error,
 }: {
   service: Service
   date: Date | null
@@ -544,6 +583,8 @@ function StepDateTime({
   blockedDates: BlockedDate[]
   loading: boolean
   noticeHours: number
+  timeZone?: string
+  error: string | null
 }) {
   const days = useMemo(() => {
     const first = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1)
@@ -564,8 +605,9 @@ function StepDateTime({
     return cells
   }, [calendarMonth])
 
-  const todayStr = toDateString(new Date())
-  const earliestAllowed = new Date(Date.now() + noticeHours * 60 * 60 * 1000)
+  const now = businessNow(timeZone)
+  const todayStr = toDateString(now)
+  const earliestAllowed = new Date(now.getTime() + noticeHours * 60 * 60 * 1000)
 
   const isPastOrTooSoon = (d: Date) => {
     const ds = toDateString(d)
@@ -738,6 +780,12 @@ function StepDateTime({
           )}
         </div>
       </div>
+
+      {error && (
+        <div className="mt-5 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[13px]">
+          {error}
+        </div>
+      )}
     </div>
   )
 }

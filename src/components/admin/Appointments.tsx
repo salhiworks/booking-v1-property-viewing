@@ -77,8 +77,13 @@ export function Appointments() {
       setList((prev) =>
         prev.map((a) => (a.id === id ? { ...a, status } : a))
       )
-    } catch (err) {
+    } catch (err: any) {
       console.error('Update status error:', err)
+      alert(
+        err?.code === '23P01'
+          ? 'This time overlaps another booking.'
+          : err?.message || 'Could not update the status. Please try again.'
+      )
     } finally {
       setUpdatingId(null)
       setOpenMenuId(null)

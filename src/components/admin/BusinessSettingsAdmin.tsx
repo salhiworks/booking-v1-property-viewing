@@ -11,6 +11,7 @@ interface FormState {
   business_address: string
   slot_interval_minutes: number
   booking_notice_hours: number
+  time_zone: string
 }
 
 const empty: FormState = {
@@ -20,6 +21,7 @@ const empty: FormState = {
   business_address: '',
   slot_interval_minutes: 30,
   booking_notice_hours: 2,
+  time_zone: '',
 }
 
 export function BusinessSettingsAdmin() {
@@ -49,6 +51,7 @@ export function BusinessSettingsAdmin() {
           business_address: s.business_address || '',
           slot_interval_minutes: s.slot_interval_minutes || 30,
           booking_notice_hours: s.booking_notice_hours || 2,
+          time_zone: s.time_zone || '',
         })
       } else {
         setSettings(null)
@@ -77,6 +80,7 @@ export function BusinessSettingsAdmin() {
         business_address: form.business_address.trim(),
         slot_interval_minutes: Number(form.slot_interval_minutes) || 30,
         booking_notice_hours: Number(form.booking_notice_hours) || 0,
+        time_zone: form.time_zone.trim() || 'America/New_York',
       }
       if (settings) {
         const { error } = await supabase
@@ -207,6 +211,19 @@ export function BusinessSettingsAdmin() {
               />
               <p className="text-[11.5px] text-ink-500 mt-1.5">
                 Minimum hours of advance notice required for bookings.
+              </p>
+            </div>
+            <div>
+              <label className="field-label">Time Zone</label>
+              <input
+                type="text"
+                className="admin-input"
+                value={form.time_zone}
+                onChange={(e) => setForm({ ...form, time_zone: e.target.value })}
+                placeholder="America/New_York"
+              />
+              <p className="text-[11.5px] text-ink-500 mt-1.5">
+                IANA time zone, e.g. America/New_York
               </p>
             </div>
           </div>

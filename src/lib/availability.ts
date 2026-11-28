@@ -1,5 +1,6 @@
-import type { Appointment, BlockedDate, BusinessHour, BusinessSettings, Service, TimeSlot } from '../types'
+import type { BlockedDate, BookedSlot, BusinessHour, BusinessSettings, Service, TimeSlot } from '../types'
 import { toDateString } from './utils'
+import { businessNow } from './businessTime'
 
 function combineDateAndTime(date: Date, time: string): Date {
   const [hours, minutes] = time.split(':').map((x) => parseInt(x, 10))
@@ -21,7 +22,7 @@ interface GenerateSlotsArgs {
   service: Service
   businessHours: BusinessHour[]
   blockedDates: BlockedDate[]
-  appointments: Appointment[]
+  appointments: BookedSlot[]
   settings: BusinessSettings | null
 }
 
@@ -52,11 +53,11 @@ export function generateAvailableSlots({
   const dayStart = combineDateAndTime(date, dayHours.start_time)
   const dayEnd = combineDateAndTime(date, dayHours.end_time)
 
-  const earliestAllowed = new Date(Date.now() + noticeHours * 60 * 60 * 1000)
+  const earliestAllowed = new Date(businessNow(settings?.time_zone).getTime() + noticeHours * 60 * 60 * 1000)
 
-  // Existing appointments on this date that are not cancelled
+  // Busy times on this date (get_booked_slots returns pending/confirmed only)
   const dayAppointments = appointments.filter(
-    (a) => a.appointment_date === dateStr && a.status !== 'cancelled'
+    (a) => a.appointment_date === dateStr
   )
 
   const slots: TimeSlot[] = []
