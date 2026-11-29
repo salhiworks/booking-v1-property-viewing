@@ -129,6 +129,7 @@ export function BusinessHoursAdmin() {
                 <label className="flex items-center gap-3 cursor-pointer md:w-40 shrink-0">
                   <input
                     type="checkbox"
+                    aria-label={`Open on ${WEEKDAY_NAMES[h.weekday]}`}
                     checked={h.is_open}
                     onChange={(e) => updateRow(h.weekday, { is_open: e.target.checked })}
                     className="sr-only peer"
