@@ -10,7 +10,7 @@ import { usePublicData } from '../lib/usePublicData'
 import type { Service } from '../types'
 
 export default function Home() {
-  const { services, settings, loading, error, refresh } = usePublicData()
+  const { services, settings, loading, error, setupMissing, refresh } = usePublicData()
   const [pendingService, setPendingService] = useState<Service | null>(null)
 
   const scrollToBooking = () => {
@@ -39,6 +39,7 @@ export default function Home() {
           settings={settings}
           catalogLoading={loading}
           loadError={error}
+          setupMissing={setupMissing}
           onRetryLoad={() => void refresh()}
           selectedService={pendingService}
           onCleared={() => setPendingService(null)}

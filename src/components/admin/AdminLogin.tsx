@@ -93,10 +93,11 @@ export function AdminLogin({ onSignedIn, unauthorized, userEmail, onSignOut }: P
           {!unauthorized && (
             <form onSubmit={submit} className="mt-8 space-y-4">
               <div>
-                <label className="field-label">Email</label>
+                <label htmlFor="admin-email" className="field-label">Email</label>
                 <div className="relative">
                   <Mail size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-400" />
                   <input
+                    id="admin-email"
                     type="email"
                     required
                     value={email}
@@ -109,10 +110,11 @@ export function AdminLogin({ onSignedIn, unauthorized, userEmail, onSignOut }: P
               </div>
 
               <div>
-                <label className="field-label">Password</label>
+                <label htmlFor="admin-password" className="field-label">Password</label>
                 <div className="relative">
                   <Lock size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-400" />
                   <input
+                    id="admin-password"
                     type={showPw ? 'text' : 'password'}
                     required
                     value={password}
@@ -124,6 +126,7 @@ export function AdminLogin({ onSignedIn, unauthorized, userEmail, onSignOut }: P
                   <button
                     type="button"
                     onClick={() => setShowPw((v) => !v)}
+                    aria-label={showPw ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700 p-1"
                   >
                     {showPw ? <EyeOff size={15} /> : <Eye size={15} />}

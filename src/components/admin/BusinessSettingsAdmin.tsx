@@ -25,6 +25,16 @@ const empty: FormState = {
   time_zone: DEFAULT_TIME_ZONE,
 }
 
+const TZ_REMINDER_KEY = 'bookingV1:tzReminderDismissed'
+
+function readTzReminderDismissed(): boolean {
+  try {
+    return localStorage.getItem(TZ_REMINDER_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 export function BusinessSettingsAdmin() {
   const [settings, setSettings] = useState<BusinessSettings | null>(null)
   const [form, setForm] = useState<FormState>(empty)
@@ -32,6 +42,19 @@ export function BusinessSettingsAdmin() {
   const [saving, setSaving] = useState(false)
   const [savedAt, setSavedAt] = useState<Date | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // The saved time zone (no row yet means the sample default applies); null until loaded.
+  const [savedTimeZone, setSavedTimeZone] = useState<string | null>(null)
+  const [tzReminderDismissed, setTzReminderDismissed] = useState(readTzReminderDismissed)
+  const showTzReminder = !tzReminderDismissed && savedTimeZone === DEFAULT_TIME_ZONE
+
+  const dismissTzReminder = () => {
+    setTzReminderDismissed(true)
+    try {
+      localStorage.setItem(TZ_REMINDER_KEY, '1')
+    } catch {
+      // Storage unavailable: the reminder stays hidden for this visit only.
+    }
+  }
 
   const load = async () => {
     setLoading(true)
@@ -42,6 +65,7 @@ export function BusinessSettingsAdmin() {
         .limit(1)
         .maybeSingle()
       if (error) throw error
+      setSavedTimeZone(data ? (data as BusinessSettings).time_zone ?? null : DEFAULT_TIME_ZONE)
       if (data) {
         const s = data as BusinessSettings
         setSettings(s)
@@ -230,6 +254,19 @@ export function BusinessSettingsAdmin() {
               <p className="text-[11.5px] text-ink-500 mt-1.5">
                 Bookings, availability and booking notice use this time zone.
               </p>
+              {showTzReminder && (
+                <p className="text-[11.5px] text-ink-500 mt-1.5">
+                  Is this your business's time zone? The sample setup uses {DEFAULT_TIME_ZONE}. Choose
+                  yours so available times and booking notice are right.{' '}
+                  <button
+                    type="button"
+                    onClick={dismissTzReminder}
+                    className="font-medium text-ink-900 underline underline-offset-2"
+                  >
+                    It's correct
+                  </button>
+                </p>
+              )}
             </div>
           </div>
         </div>

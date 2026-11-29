@@ -9,6 +9,8 @@ interface PublicData {
   loading: boolean
   /** The services or settings could not be loaded (never replaced by demo data). */
   error: boolean
+  /** The load failed because the tables do not exist yet (fresh database). */
+  setupMissing: boolean
   refresh: () => Promise<void>
   demoMode: boolean
 }
@@ -22,6 +24,7 @@ export function usePublicData(): PublicData {
   )
   const [loading, setLoading] = useState(isSupabaseConfigured)
   const [error, setError] = useState(false)
+  const [setupMissing, setSetupMissing] = useState(false)
 
   const load = useCallback(async () => {
     if (!isSupabaseConfigured) {
@@ -32,6 +35,7 @@ export function usePublicData(): PublicData {
     }
     setLoading(true)
     setError(false)
+    setSetupMissing(false)
     try {
       const [svcRes, setRes] = await Promise.all([
         supabase
@@ -44,6 +48,10 @@ export function usePublicData(): PublicData {
       if (svcRes.data) setServices(svcRes.data as Service[])
       if (!setRes.error) setSettings((setRes.data as BusinessSettings | null) ?? null)
       if (svcRes.error || setRes.error) setError(true)
+      // Table not found: the setup SQL has not been run on this database yet.
+      setSetupMissing(
+        [svcRes.error, setRes.error].some((e) => e?.code === 'PGRST205' || e?.code === '42P01')
+      )
     } catch (err) {
       console.error('Public data load error:', err)
       setError(true)
@@ -56,5 +64,13 @@ export function usePublicData(): PublicData {
     void load()
   }, [load])
 
-  return { services, settings, loading, error, refresh: load, demoMode: !isSupabaseConfigured }
+  return {
+    services,
+    settings,
+    loading,
+    error,
+    setupMissing,
+    refresh: load,
+    demoMode: !isSupabaseConfigured,
+  }
 }

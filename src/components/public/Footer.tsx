@@ -29,10 +29,10 @@ export function Footer({ settings }: Props) {
               investors who would rather walk the floor than scroll the listing.
             </p>
             <div className="mt-8 flex items-center gap-3">
-              <a className="btn-icon !bg-transparent !text-sand-100 !border-sand-100/20 hover:!bg-sand-100/10 hover:!text-sand-50">
+              <a aria-label="Instagram" className="btn-icon !bg-transparent !text-sand-100 !border-sand-100/20 hover:!bg-sand-100/10 hover:!text-sand-50">
                 <Instagram size={16} />
               </a>
-              <a className="btn-icon !bg-transparent !text-sand-100 !border-sand-100/20 hover:!bg-sand-100/10 hover:!text-sand-50">
+              <a aria-label="LinkedIn" className="btn-icon !bg-transparent !text-sand-100 !border-sand-100/20 hover:!bg-sand-100/10 hover:!text-sand-50">
                 <Linkedin size={16} />
               </a>
             </div>
