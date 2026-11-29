@@ -1,6 +1,12 @@
-import { Mail, MapPin, Phone, Instagram, Linkedin } from 'lucide-react'
+import { Mail, MapPin, Phone, Instagram, Linkedin, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { BusinessSettings } from '../../types'
+
+// Social profiles: add your profile URL to show its icon. Entries without a URL stay hidden.
+const SOCIAL_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
+  { label: 'Instagram', href: '', icon: Instagram },
+  { label: 'LinkedIn', href: '', icon: Linkedin },
+]
 
 interface Props {
   settings: BusinessSettings | null
@@ -11,6 +17,7 @@ export function Footer({ settings }: Props) {
   const email = settings?.business_email || 'concierge@maisonestate.com'
   const phone = settings?.business_phone || '+1 (212) 555-0148'
   const address = settings?.business_address || '142 West Broadway, New York, NY 10013'
+  const socialLinks = SOCIAL_LINKS.filter((link) => link.href)
 
   return (
     <footer className="bg-ink-950 text-sand-100 relative overflow-hidden">
@@ -28,14 +35,20 @@ export function Footer({ settings }: Props) {
               A boutique property viewing service for buyers, renters, and
               investors who would rather walk the floor than scroll the listing.
             </p>
-            <div className="mt-8 flex items-center gap-3">
-              <a aria-label="Instagram" className="btn-icon !bg-transparent !text-sand-100 !border-sand-100/20 hover:!bg-sand-100/10 hover:!text-sand-50">
-                <Instagram size={16} />
-              </a>
-              <a aria-label="LinkedIn" className="btn-icon !bg-transparent !text-sand-100 !border-sand-100/20 hover:!bg-sand-100/10 hover:!text-sand-50">
-                <Linkedin size={16} />
-              </a>
-            </div>
+            {socialLinks.length > 0 && (
+              <div className="mt-8 flex items-center gap-3">
+                {socialLinks.map(({ label, href, icon: Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    aria-label={label}
+                    className="btn-icon !bg-transparent !text-sand-100 !border-sand-100/20 hover:!bg-sand-100/10 hover:!text-sand-50"
+                  >
+                    <Icon size={16} />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="lg:col-span-3">

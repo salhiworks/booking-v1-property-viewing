@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Loader2, Save, Mail, Phone, MapPin, Building2, type LucideIcon } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { PageHeader } from './PageHeader'
@@ -45,6 +45,7 @@ export function BusinessSettingsAdmin() {
   // The saved time zone (no row yet means the sample default applies); null until loaded.
   const [savedTimeZone, setSavedTimeZone] = useState<string | null>(null)
   const [tzReminderDismissed, setTzReminderDismissed] = useState(readTzReminderDismissed)
+  const fieldId = useId()
   const showTzReminder = !tzReminderDismissed && savedTimeZone === DEFAULT_TIME_ZONE
 
   const dismissTzReminder = () => {
@@ -201,8 +202,9 @@ export function BusinessSettingsAdmin() {
 
           <div className="space-y-4">
             <div>
-              <label className="field-label">Slot Interval (minutes)</label>
+              <label htmlFor={`${fieldId}-interval`} className="field-label">Slot Interval (minutes)</label>
               <input
+                id={`${fieldId}-interval`}
                 type="number"
                 min={5}
                 step={5}
@@ -220,8 +222,9 @@ export function BusinessSettingsAdmin() {
               </p>
             </div>
             <div>
-              <label className="field-label">Booking Notice (hours)</label>
+              <label htmlFor={`${fieldId}-notice`} className="field-label">Booking Notice (hours)</label>
               <input
+                id={`${fieldId}-notice`}
                 type="number"
                 min={0}
                 step={1}
@@ -239,8 +242,9 @@ export function BusinessSettingsAdmin() {
               </p>
             </div>
             <div>
-              <label className="field-label">Time Zone</label>
+              <label htmlFor={`${fieldId}-timezone`} className="field-label">Time Zone</label>
               <select
+                id={`${fieldId}-timezone`}
                 className="admin-input"
                 value={form.time_zone}
                 onChange={(e) => setForm({ ...form, time_zone: e.target.value })}
@@ -273,15 +277,17 @@ export function BusinessSettingsAdmin() {
       </div>
 
       {error && (
-        <div className="mt-5 rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-[13px] text-rose-700">
+        <div role="alert" className="mt-5 rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-[13px] text-rose-700">
           {error}
         </div>
       )}
-      {savedAt && (
-        <p className="mt-4 text-[12.5px] text-emerald-700">
-          Saved at {savedAt.toLocaleTimeString()}
-        </p>
-      )}
+      <div role="status">
+        {savedAt && (
+          <p className="mt-4 text-[12.5px] text-emerald-700">
+            Saved at {savedAt.toLocaleTimeString()}
+          </p>
+        )}
+      </div>
     </div>
   )
 }
@@ -301,12 +307,14 @@ function Field({
   placeholder?: string
   type?: string
 }) {
+  const id = useId()
   return (
     <div>
-      <label className="field-label">{label}</label>
+      <label htmlFor={id} className="field-label">{label}</label>
       <div className="relative">
         <Icon size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400" />
         <input
+          id={id}
           type={type}
           value={value}
           onChange={(e) => onChange(e.target.value)}
