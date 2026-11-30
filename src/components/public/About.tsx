@@ -23,7 +23,7 @@ const promises = [
   'No-pressure tours, guided by an advisor — never a salesperson.',
   'Floor plans, building docs, and listing context shared beforehand.',
   'Coordination with sellers, landlords, and your schedule.',
-  'A written debrief within 24 hours of every viewing.',
+  'A written debrief after every viewing.',
 ]
 
 export function About() {
@@ -66,12 +66,12 @@ export function About() {
                 </p>
                 <div className="flex items-center gap-3 mt-4">
                   <div className="h-9 w-9 rounded-full bg-sand-100 text-ink-900 flex items-center justify-center font-display">
-                    E
+                    <KeyRound size={15} />
                   </div>
                   <div>
-                    <p className="text-[12.5px]">Elise Marchant</p>
+                    <p className="text-[12.5px]">Your property advisor</p>
                     <p className="text-[10.5px] tracking-[0.18em] uppercase text-ink-300">
-                      Head of Viewings
+                      Every viewing
                     </p>
                   </div>
                 </div>
@@ -91,7 +91,7 @@ export function About() {
             <p className="mt-5 text-[15.5px] leading-[1.75] text-ink-600 max-w-xl">
               We aren't a listings platform. We're the people who meet you at the door,
               walk you through the building, and answer the question the listing left
-              out. Every viewing is hosted by a senior property advisor who has already
+              out. Every viewing is hosted by a property advisor who has already
               previewed the home before you arrive.
             </p>
 

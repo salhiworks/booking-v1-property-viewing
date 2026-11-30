@@ -1,4 +1,4 @@
-import { ArrowUpRight, MapPin, Key, Home, Star } from 'lucide-react'
+import { ArrowUpRight, MapPin, Key, Home } from 'lucide-react'
 import { IMAGES } from '../../lib/images'
 import type { BusinessSettings } from '../../types'
 
@@ -25,7 +25,7 @@ export function Hero({ settings, onBook, onExplore }: Props) {
           {/* Left: copy */}
           <div className="lg:col-span-7 relative z-10">
             <div className="eyebrow mb-6 animate-fade-up">
-              Curated property viewings · Est. 2014
+              Curated property viewings · By appointment
             </div>
 
             <h1 className="font-display text-[44px] md:text-[64px] lg:text-[78px] leading-[0.95] tracking-[-0.02em] text-ink-900 text-balance animate-fade-up">
@@ -55,9 +55,9 @@ export function Hero({ settings, onBook, onExplore }: Props) {
             </div>
 
             <div className="mt-14 grid grid-cols-3 max-w-md gap-6 animate-fade-up">
-              <Stat value="2,400+" label="Viewings hosted" />
-              <Stat value="48 hrs" label="Avg. booking lead" />
-              <Stat value="4.9★" label="Client rating" />
+              <Stat value="Online" label="Viewing requests" />
+              <Stat value="Your pick" label="Of open times" />
+              <Stat value="Confirmed" label="Before each viewing" />
             </div>
           </div>
 
@@ -115,34 +115,33 @@ export function Hero({ settings, onBook, onExplore }: Props) {
                 </div>
               </div>
 
-              {/* Floating rating */}
+              {/* Floating note */}
               <div className="hidden lg:block absolute -top-6 -right-8 bg-ink-900 text-sand-50 rounded-2xl p-4 w-52 shadow-soft animate-fade-up">
                 <div className="flex items-center gap-1.5 text-gold-300">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} size={12} fill="currentColor" />
-                  ))}
+                  <Key size={12} />
+                  <span className="text-[10.5px] tracking-[0.2em] uppercase">Private viewings</span>
                 </div>
                 <p className="mt-2 text-[13px] leading-snug">
-                  "They knew every detail of the unit before we arrived."
+                  Pick a viewing type and a time — we confirm access before you visit.
                 </p>
                 <p className="text-[10.5px] tracking-[0.2em] uppercase mt-2 text-ink-300">
-                  — Iris &amp; Marc
+                  — How booking works
                 </p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Trust strip */}
+        {/* Viewing types strip */}
         <div className="mt-20 lg:mt-24 hairline pt-6 flex flex-wrap items-center justify-between gap-y-4 text-[12.5px] tracking-[0.15em] uppercase text-ink-500">
           <span className="flex items-center gap-2">
-            <Home size={13} /> Featured in
+            <Home size={13} /> Viewings for
           </span>
-          <span className="font-display text-base text-ink-700">Architectural Digest</span>
-          <span className="font-display text-base text-ink-700">Dwell</span>
-          <span className="font-display text-base text-ink-700">The Modern House</span>
-          <span className="font-display text-base text-ink-700">Curbed</span>
-          <span className="font-display text-base text-ink-700">Wallpaper*</span>
+          <span className="font-display text-base text-ink-700">Apartments</span>
+          <span className="font-display text-base text-ink-700">Houses</span>
+          <span className="font-display text-base text-ink-700">Rentals</span>
+          <span className="font-display text-base text-ink-700">Investments</span>
+          <span className="font-display text-base text-ink-700">Virtual tours</span>
         </div>
       </div>
     </section>
